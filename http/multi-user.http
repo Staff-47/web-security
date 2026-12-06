@@ -1,0 +1,128 @@
+### Task 5. Multi-user — 10 requests according to roles and access restrictions
+### Users:  admin/admin (ADMIN) · manager/manager (MANAGER) · user/user (USER)
+### Rules:  GET items — USER, MANAGER, ADMIN · POST/PUT/PATCH — MANAGER, ADMIN · DELETE — ADMIN only
+### Run all requests (▶▶) — 10 tests passed.
+
+### 1. user: GET all items -> 200
+GET http://localhost:8080/api/v1/items
+Authorization: Basic user user
+Accept: application/json
+
+> {%
+    client.test("1. user GET all -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("csrfToken", response.headers.valueOf("X-XSRF-TOKEN"));
+%}
+
+### 2. user: GET one item -> 200
+GET http://localhost:8080/api/v1/items/1
+Authorization: Basic user user
+Accept: application/json
+
+> {%
+    client.test("2. user GET one -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 3. user: POST item -> 403 (only MANAGER / ADMIN)
+POST http://localhost:8080/api/v1/items
+Authorization: Basic user user
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{"name": "User item", "description": "", "price": 1, "quantity": 1}
+
+> {%
+    client.test("3. user POST -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 4. manager: POST item -> 201
+POST http://localhost:8080/api/v1/items
+Authorization: Basic manager manager
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{"name": "Docking station", "description": "USB-C dock", "price": 2999.00, "quantity": 6}
+
+> {%
+    client.test("4. manager POST -> 201", function () {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+        client.assert(response.body.createdBy === "manager", "createdBy must be manager");
+    });
+    client.global.set("itemId", response.body.id);
+%}
+
+### 5. manager: PUT item -> 200
+PUT http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic manager manager
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{"name": "Docking station Pro", "description": "USB-C dock, 2 monitors", "price": 3499.00, "quantity": 4}
+
+> {%
+    client.test("5. manager PUT -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 6. user: PATCH item -> 403
+PATCH http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic user user
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{"quantity": 100}
+
+> {%
+    client.test("6. user PATCH -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 7. manager: DELETE item -> 403 (only ADMIN)
+DELETE http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic manager manager
+X-XSRF-TOKEN: {{csrfToken}}
+
+> {%
+    client.test("7. manager DELETE -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 8. admin: DELETE item -> 204
+DELETE http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
+
+> {%
+    client.test("8. admin DELETE -> 204", function () {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+%}
+
+### 9. anonymous: GET items -> 401
+GET http://localhost:8080/api/v1/items
+Accept: application/json
+
+> {%
+    client.test("9. no credentials -> 401", function () {
+        client.assert(response.status === 401, "Expected 401, got " + response.status);
+    });
+%}
+
+### 10. user with wrong password -> 401
+GET http://localhost:8080/api/v1/items
+Authorization: Basic user wrong-password
+Accept: application/json
+
+> {%
+    client.test("10. wrong password -> 401", function () {
+        client.assert(response.status === 401, "Expected 401, got " + response.status);
+    });
+%}

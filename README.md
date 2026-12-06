@@ -52,3 +52,14 @@ every POST / PUT / PATCH / DELETE must send it back in the `X-XSRF-TOKEN` header
 
 * [`http/csrf-audit.http`](http/csrf-audit.http) — **5 requests: show all, read one, create one, update one, delete one** (5 tests passed).
 * [`http/csrf-audit-checks.http`](http/csrf-audit-checks.http) — no / forged CSRF token → `403`.
+
+## Task 5. Multi-user
+
+| User / password | Role | Items: GET | POST / PUT / PATCH | DELETE |
+|---|---|---|---|---|
+| admin / admin | ADMIN | ✔ | ✔ | ✔ |
+| manager / manager | MANAGER | ✔ | ✔ | ✘ 403 |
+| user / user | USER | ✔ | ✘ 403 | ✘ 403 |
+
+Users: `user/DemoUsers`, rules: `SecurityConfig` (`requestMatchers(...).hasAnyRole(...)`).
+10 requests: [`http/multi-user.http`](http/multi-user.http) (10 tests passed).
