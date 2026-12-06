@@ -78,3 +78,10 @@ Method security is enabled in `config/MethodSecurityConfig`
 | `GET /api/v1/reports/expensive` | `@RolesAllowed("ADMIN")` | ADMIN |
 
 10 requests via different users: [`http/annotations.http`](http/annotations.http) (10 tests passed).
+
+## Task 7. Access testing
+
+10 JUnit 5 tests (`src/test/java/.../AccessTests.java`, `@SpringBootTest` + MockMvc + `spring-security-test`):
+anonymous / wrong password → 401, USER / MANAGER / ADMIN rights on items, CSRF, `@PreAuthorize`, `@Secured`.
+
+Run: right-click `AccessTests` → **Run 'AccessTests'** (or `mvn test`) — 10 tests passed.
