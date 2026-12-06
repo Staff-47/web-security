@@ -1,7 +1,7 @@
 # Task 9. JWT Impl — screenshots
 
 Postman → collection *web-security* → run folder **Task 8. JWT** (logins), then each request of
-folder **Task 9. JWT Impl**. One screenshot per request: `01.png` … `10.png`.
+folder **Task 9. JWT Impl**. One screenshot per request: `01.jpg` … `10.jpg`.
 
 | # | Request | Token | Expected |
 |---|---|---|---|
