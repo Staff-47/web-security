@@ -40,3 +40,15 @@ user **admin / admin** (BCrypt, in-memory). Without credentials → `401` + `WWW
 * [`http/basic-authorization.http`](http/basic-authorization.http) — the 10 requests from Task 2 with
   `Authorization: Basic admin admin` (10 tests passed).
 * [`http/basic-authorization-negative.http`](http/basic-authorization-negative.http) — no / wrong credentials → `401`.
+
+## Task 4. CSRF & Audit
+
+**CSRF** (`SecurityConfig`): `CookieCsrfTokenRepository` keeps the token in the `XSRF-TOKEN` cookie;
+every POST / PUT / PATCH / DELETE must send it back in the `X-XSRF-TOKEN` header, otherwise `403`.
+`CsrfTokenResponseHeaderFilter` also returns the token in the `X-XSRF-TOKEN` response header.
+
+**Audit** (Spring Data JPA Auditing, `audit/Auditable`, `audit/AuditConfig`): every item stores
+`createdBy`, `createdAt`, `updatedBy`, `updatedAt`; the user is taken from Spring Security.
+
+* [`http/csrf-audit.http`](http/csrf-audit.http) — **5 requests: show all, read one, create one, update one, delete one** (5 tests passed).
+* [`http/csrf-audit-checks.http`](http/csrf-audit-checks.http) — no / forged CSRF token → `403`.

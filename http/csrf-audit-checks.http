@@ -1,0 +1,40 @@
+### Task 4. Extra checks: requests without / with a forged CSRF token are rejected (403)
+
+### 1. GET items — receive CSRF token
+GET http://localhost:8080/api/v1/items
+Authorization: Basic admin admin
+
+> {%
+    client.global.set("csrfToken", response.headers.valueOf("X-XSRF-TOKEN"));
+    client.test("Token received -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 2. POST without X-XSRF-TOKEN header — must be 403
+POST http://localhost:8080/api/v1/items
+Authorization: Basic admin admin
+Content-Type: application/json
+
+{"name": "CSRF attack", "price": 1, "quantity": 1}
+
+> {%
+    client.test("No CSRF token -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 3. POST with a forged CSRF token — must be 403
+POST http://localhost:8080/api/v1/items
+Authorization: Basic admin admin
+X-XSRF-TOKEN: forged-token-1234567890forged-token-1234567890forged-token-12
+Content-Type: application/json
+
+{"name": "CSRF attack", "price": 1, "quantity": 1}
+
+> {%
+    client.test("Forged CSRF token -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+

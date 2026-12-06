@@ -11,6 +11,8 @@ Accept: application/json
         client.assert(response.status === 200, "Expected 200, got " + response.status);
         client.assert(Array.isArray(response.body), "Body must be an array");
     });
+    // Task 4: CSRF token for the next POST / PUT / PATCH / DELETE requests
+    client.global.set("csrfToken", response.headers.valueOf("X-XSRF-TOKEN"));
 %}
 
 ### 2. GET one item
@@ -39,6 +41,7 @@ Accept: application/json
 ### 4. POST create item
 POST http://localhost:8080/api/v1/items
 Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
 Content-Type: application/json
 Accept: application/json
 
@@ -71,6 +74,7 @@ Accept: application/json
 ### 6. PUT update item (full)
 PUT http://localhost:8080/api/v1/items/{{itemId}}
 Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
 Content-Type: application/json
 Accept: application/json
 
@@ -91,6 +95,7 @@ Accept: application/json
 ### 7. PATCH update item (partial)
 PATCH http://localhost:8080/api/v1/items/{{itemId}}
 Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
 Content-Type: application/json
 Accept: application/json
 
@@ -108,6 +113,7 @@ Accept: application/json
 ### 8. DELETE item
 DELETE http://localhost:8080/api/v1/items/{{itemId}}
 Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
 
 > {%
     client.test("8. DELETE -> 204", function () {
@@ -129,6 +135,7 @@ Accept: application/json
 ### 10. POST invalid item (validation, must be 400)
 POST http://localhost:8080/api/v1/items
 Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
 Content-Type: application/json
 Accept: application/json
 

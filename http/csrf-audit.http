@@ -1,0 +1,86 @@
+### Task 4. CSRF & Audit — 5 requests: show all, read one, create one, update one, delete one
+### Every request uses Basic auth (admin / admin).
+### CSRF: request 1 receives the token (X-XSRF-TOKEN header + XSRF-TOKEN cookie);
+###       requests 3-5 send it back in the X-XSRF-TOKEN header.
+### Audit: created/updated items contain createdBy / createdAt / updatedBy / updatedAt.
+
+### 1. GET all items (show all)
+GET http://localhost:8080/api/v1/items
+Authorization: Basic admin admin
+Accept: application/json
+
+> {%
+    client.test("1. Show all -> 200 + CSRF token", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.headers.valueOf("X-XSRF-TOKEN"), "No X-XSRF-TOKEN header");
+    });
+    client.global.set("csrfToken", response.headers.valueOf("X-XSRF-TOKEN"));
+%}
+
+### 2. GET one item (read one)
+GET http://localhost:8080/api/v1/items/1
+Authorization: Basic admin admin
+Accept: application/json
+
+> {%
+    client.test("2. Read one -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.id === 1, "Expected item with id 1");
+    });
+%}
+
+### 3. POST create item (create one)
+POST http://localhost:8080/api/v1/items
+Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Webcam",
+  "description": "Full HD webcam",
+  "price": 1999.00,
+  "quantity": 4
+}
+
+> {%
+    client.test("3. Create one -> 201 + audit createdBy", function () {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+        client.assert(response.body.createdBy === "admin", "createdBy must be admin");
+        client.assert(response.body.createdAt, "createdAt is empty");
+    });
+    client.global.set("itemId", response.body.id);
+%}
+
+### 4. PUT update item (update one)
+PUT http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Webcam 4K",
+  "description": "4K webcam with microphone",
+  "price": 3999.00,
+  "quantity": 2
+}
+
+> {%
+    client.test("4. Update one -> 200 + audit updatedBy", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.name === "Webcam 4K", "Name not updated");
+        client.assert(response.body.updatedBy === "admin", "updatedBy must be admin");
+    });
+%}
+
+### 5. DELETE item (delete one)
+DELETE http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic admin admin
+X-XSRF-TOKEN: {{csrfToken}}
+
+> {%
+    client.test("5. Delete one -> 204", function () {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+%}
