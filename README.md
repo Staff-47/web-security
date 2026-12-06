@@ -63,3 +63,18 @@ every POST / PUT / PATCH / DELETE must send it back in the `X-XSRF-TOKEN` header
 
 Users: `user/DemoUsers`, rules: `SecurityConfig` (`requestMatchers(...).hasAnyRole(...)`).
 10 requests: [`http/multi-user.http`](http/multi-user.http) (10 tests passed).
+
+## Task 6. Annotations
+
+Method security is enabled in `config/MethodSecurityConfig`
+(`@EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)`). Annotated routes:
+
+| Route | Annotation | Access |
+|---|---|---|
+| `GET /api/v1/users/me` | `@PreAuthorize("isAuthenticated()")` | any user |
+| `GET /api/v1/users` | `@PreAuthorize("hasRole('ADMIN')")` | ADMIN |
+| `GET /api/v1/users/{username}` | `@PreAuthorize("hasRole('ADMIN') or #username == authentication.name")` | ADMIN or the owner |
+| `GET /api/v1/reports/stock` | `@Secured({"ROLE_MANAGER", "ROLE_ADMIN"})` | MANAGER, ADMIN |
+| `GET /api/v1/reports/expensive` | `@RolesAllowed("ADMIN")` | ADMIN |
+
+10 requests via different users: [`http/annotations.http`](http/annotations.http) (10 tests passed).

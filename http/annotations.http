@@ -1,0 +1,113 @@
+### Task 6. Annotations — 10 requests to annotated routes via different users
+### @PreAuthorize: /api/v1/users/**  ·  @Secured: /api/v1/reports/stock  ·  @RolesAllowed: /api/v1/reports/expensive
+### Run all requests (▶▶) — 10 tests passed.
+
+### 1. user: GET /users/me (@PreAuthorize isAuthenticated) -> 200
+GET http://localhost:8080/api/v1/users/me
+Authorization: Basic user user
+Accept: application/json
+
+> {%
+    client.test("1. user: GET /users/me -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 2. manager: GET /users/me -> 200
+GET http://localhost:8080/api/v1/users/me
+Authorization: Basic manager manager
+Accept: application/json
+
+> {%
+    client.test("2. manager: GET /users/me -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 3. user: GET /users (@PreAuthorize hasRole ADMIN) -> 403
+GET http://localhost:8080/api/v1/users
+Authorization: Basic user user
+Accept: application/json
+
+> {%
+    client.test("3. user: GET /users -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 4. admin: GET /users -> 200
+GET http://localhost:8080/api/v1/users
+Authorization: Basic admin admin
+Accept: application/json
+
+> {%
+    client.test("4. admin: GET /users -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 5. user: GET own profile /users/user (#username == authentication.name) -> 200
+GET http://localhost:8080/api/v1/users/user
+Authorization: Basic user user
+Accept: application/json
+
+> {%
+    client.test("5. user: GET own profile /users/user -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 6. user: GET someone else's profile /users/admin -> 403
+GET http://localhost:8080/api/v1/users/admin
+Authorization: Basic user user
+Accept: application/json
+
+> {%
+    client.test("6. user: GET someone else's profile /users/admin -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 7. user: GET /reports/stock (@Secured MANAGER, ADMIN) -> 403
+GET http://localhost:8080/api/v1/reports/stock
+Authorization: Basic user user
+Accept: application/json
+
+> {%
+    client.test("7. user: GET /reports/stock -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 8. manager: GET /reports/stock -> 200
+GET http://localhost:8080/api/v1/reports/stock
+Authorization: Basic manager manager
+Accept: application/json
+
+> {%
+    client.test("8. manager: GET /reports/stock -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 9. manager: GET /reports/expensive (@RolesAllowed ADMIN) -> 403
+GET http://localhost:8080/api/v1/reports/expensive?min=5000
+Authorization: Basic manager manager
+Accept: application/json
+
+> {%
+    client.test("9. manager: GET /reports/expensive -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 10. admin: GET /reports/expensive -> 200
+GET http://localhost:8080/api/v1/reports/expensive?min=5000
+Authorization: Basic admin admin
+Accept: application/json
+
+> {%
+    client.test("10. admin: GET /reports/expensive -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
