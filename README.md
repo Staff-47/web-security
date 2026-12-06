@@ -93,7 +93,7 @@ Run: right-click `AccessTests` → **Run 'AccessTests'** (or `mvn test`) — 10 
 The API accepts it in `Authorization: Bearer <token>` (Spring OAuth2 Resource Server, `auth/JwtConfig`).
 For Bearer requests CSRF is not required (the token is not a cookie).
 
-* Postman: import [`postman/web-security.postman_collection.json`](postman/web-security.postman_collection.json) → folder **Task 8. JWT** → *Login as admin*.
+* Postman: import [`postman/web-security.postman_collection.json`](postman/web-security.postman_collection.json) (folders for Tasks 2–10) → folder **Task 8. JWT** → *Login as admin*.
 * Copy `accessToken` → paste into https://jwt.io → screenshot of the decoded token.
 * The same in IntelliJ: [`http/jwt.http`](http/jwt.http).
 
