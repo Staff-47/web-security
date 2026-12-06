@@ -96,3 +96,9 @@ For Bearer requests CSRF is not required (the token is not a cookie).
 * Postman: import [`postman/web-security.postman_collection.json`](postman/web-security.postman_collection.json) → folder **Task 8. JWT** → *Login as admin*.
 * Copy `accessToken` → paste into https://jwt.io → screenshot of the decoded token.
 * The same in IntelliJ: [`http/jwt.http`](http/jwt.http).
+
+## Task 9. JWT Impl
+
+10 requests with JWT of different users to routes with different authorities —
+Postman folder **Task 9. JWT Impl** (or [`http/jwt-impl.http`](http/jwt-impl.http)).
+Screenshots: [`screenshots/task-9`](screenshots/task-9).

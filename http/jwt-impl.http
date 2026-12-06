@@ -1,0 +1,189 @@
+### Task 9. JWT Impl — 10 requests with JWT to routes with different authorities. Run 'Task 8' folder first.
+### Select environment 'dev' in 'Run with:' (top of the editor).
+
+### 0. Login (tokens for admin / manager / user)
+### Login as admin
+POST http://localhost:8080/api/v1/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin"
+}
+
+> {%
+    client.test("Login as admin -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("tokenAdmin", response.body.accessToken);
+%}
+
+### Login as manager
+POST http://localhost:8080/api/v1/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "manager",
+  "password": "manager"
+}
+
+> {%
+    client.test("Login as manager -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("tokenManager", response.body.accessToken);
+%}
+
+### Login as user
+POST http://localhost:8080/api/v1/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user"
+}
+
+> {%
+    client.test("Login as user -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("tokenUser", response.body.accessToken);
+%}
+
+### 1. user token: GET items
+GET http://localhost:8080/api/v1/items
+Authorization: Bearer {{tokenUser}}
+Accept: application/json
+
+> {%
+    client.test("1. user token: GET items -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 2. user token: POST item (USER cannot create)
+POST http://localhost:8080/api/v1/items
+Authorization: Bearer {{tokenUser}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "JWT user item",
+  "description": "",
+  "price": 1,
+  "quantity": 1
+}
+
+> {%
+    client.test("2. user token: POST item (USER cannot create) -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 3. manager token: POST item
+POST http://localhost:8080/api/v1/items
+Authorization: Bearer {{tokenManager}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "JWT item",
+  "description": "Created with JWT",
+  "price": 499.0,
+  "quantity": 3
+}
+
+> {%
+    client.test("3. manager token: POST item -> 201", function () {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+    client.global.set("jwtItemId", response.body.id);
+%}
+
+### 4. manager token: PUT item
+PUT http://localhost:8080/api/v1/items/{{jwtItemId}}
+Authorization: Bearer {{tokenManager}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "JWT item v2",
+  "description": "Updated with JWT",
+  "price": 599.0,
+  "quantity": 2
+}
+
+> {%
+    client.test("4. manager token: PUT item -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 5. manager token: DELETE item (only ADMIN)
+DELETE http://localhost:8080/api/v1/items/{{jwtItemId}}
+Authorization: Bearer {{tokenManager}}
+Accept: application/json
+
+> {%
+    client.test("5. manager token: DELETE item (only ADMIN) -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 6. admin token: DELETE item
+DELETE http://localhost:8080/api/v1/items/{{jwtItemId}}
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+> {%
+    client.test("6. admin token: DELETE item -> 204", function () {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+%}
+
+### 7. user token: GET /users (ADMIN only)
+GET http://localhost:8080/api/v1/users
+Authorization: Bearer {{tokenUser}}
+Accept: application/json
+
+> {%
+    client.test("7. user token: GET /users (ADMIN only) -> 403", function () {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+%}
+
+### 8. admin token: GET /users
+GET http://localhost:8080/api/v1/users
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+> {%
+    client.test("8. admin token: GET /users -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 9. manager token: GET /reports/stock
+GET http://localhost:8080/api/v1/reports/stock
+Authorization: Bearer {{tokenManager}}
+Accept: application/json
+
+> {%
+    client.test("9. manager token: GET /reports/stock -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 10. invalid token: GET items
+GET http://localhost:8080/api/v1/items
+Authorization: Bearer {{invalidToken}}
+Accept: application/json
+
+> {%
+    client.test("10. invalid token: GET items -> 401", function () {
+        client.assert(response.status === 401, "Expected 401, got " + response.status);
+    });
+%}
