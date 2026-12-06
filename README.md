@@ -102,3 +102,16 @@ For Bearer requests CSRF is not required (the token is not a cookie).
 10 requests with JWT of different users to routes with different authorities —
 Postman folder **Task 9. JWT Impl** (or [`http/jwt-impl.http`](http/jwt-impl.http)).
 Screenshots: [`screenshots/task-9`](screenshots/task-9).
+
+## Task 10. JWT Audit
+
+`audit/AuditFilter` writes an **audit note** for every API request: time, user, auth type
+(`JWT` / `BASIC` / `ANONYMOUS`), JWT id (`jti`), method, path, HTTP status, IP.
+
+| Route | Access |
+|---|---|
+| `GET /api/v1/audit?limit=&username=` | ADMIN |
+| `GET /api/v1/audit/{id}` | ADMIN |
+| `GET /api/v1/audit/me` | any user — own notes |
+
+5 requests with JWT: Postman folder **Task 10. JWT Audit** (or [`http/jwt-audit.http`](http/jwt-audit.http)).

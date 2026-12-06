@@ -15,9 +15,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.ExceptionTranslationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import ua.chnu.websecurity.audit.AuditFilter;
+import ua.chnu.websecurity.audit.AuditNoteRepository;
 import ua.chnu.websecurity.user.DemoUsers;
 
 import java.util.List;
@@ -30,7 +33,8 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                                   JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
+                                                   JwtAuthenticationConverter jwtAuthenticationConverter,
+                                                   AuditNoteRepository auditNoteRepository) throws Exception {
         http
                 // Task 5: access rules by role
                 .authorizeHttpRequests(auth -> auth
@@ -57,7 +61,9 @@ public class SecurityConfig {
                             String header = request.getHeader("Authorization");
                             return header != null && header.startsWith("Bearer ");
                         }))
-                .addFilterAfter(new CsrfTokenResponseHeaderFilter(), CsrfFilter.class);
+                .addFilterAfter(new CsrfTokenResponseHeaderFilter(), CsrfFilter.class)
+                // Task 10: audit notes of every API request
+                .addFilterBefore(new AuditFilter(auditNoteRepository), ExceptionTranslationFilter.class);
         return http.build();
     }
 
