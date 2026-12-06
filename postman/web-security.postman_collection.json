@@ -1,5 +1,6 @@
 {
   "info": {
+    "_postman_id": "5b1f0c7e-9d43-4c8e-9a51-444c4b5e0010",
     "name": "web-security (Liubkivskiy Yurii 444 CK)",
     "description": "Start the app on :8080. Run folders in order; 'Task 8. JWT' saves tokens for Tasks 9-10.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -193,6 +194,10 @@
                 "value": "{{csrfToken}}"
               },
               {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               },
@@ -313,6 +318,10 @@
                 "value": "{{csrfToken}}"
               },
               {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               },
@@ -382,6 +391,10 @@
                 "value": "{{csrfToken}}"
               },
               {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               },
@@ -449,6 +462,10 @@
               {
                 "key": "X-XSRF-TOKEN",
                 "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
               }
             ],
             "url": {
@@ -553,6 +570,10 @@
               {
                 "key": "X-XSRF-TOKEN",
                 "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
               },
               {
                 "key": "Content-Type",
@@ -828,6 +849,10 @@
                 "value": "{{csrfToken}}"
               },
               {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               },
@@ -894,6 +919,10 @@
               {
                 "key": "X-XSRF-TOKEN",
                 "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
               },
               {
                 "key": "Content-Type",
@@ -963,6 +992,10 @@
               {
                 "key": "X-XSRF-TOKEN",
                 "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
               }
             ],
             "url": {
@@ -1302,6 +1335,10 @@
                 "value": "{{csrfToken}}"
               },
               {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
@@ -1367,6 +1404,10 @@
                 "value": "{{csrfToken}}"
               },
               {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
@@ -1429,6 +1470,10 @@
               {
                 "key": "X-XSRF-TOKEN",
                 "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
               },
               {
                 "key": "Content-Type",
@@ -1496,6 +1541,10 @@
                 "value": "{{csrfToken}}"
               },
               {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
@@ -1559,6 +1608,10 @@
               {
                 "key": "X-XSRF-TOKEN",
                 "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
               }
             ],
             "url": {
@@ -1611,6 +1664,10 @@
               {
                 "key": "X-XSRF-TOKEN",
                 "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Cookie",
+                "value": "XSRF-TOKEN={{csrfToken}}"
               }
             ],
             "url": {
