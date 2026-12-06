@@ -1,8 +1,9 @@
-### Task 2. HTTP-requests — 10 requests to /api/v1/items
+### Task 3. Basic Authorization — the 10 requests from Task 2, each one with Basic auth (admin / admin)
 ### Run in IntelliJ IDEA: the green ▶▶ "Run all requests" button at the top of the file.
 
 ### 1. GET all items
 GET http://localhost:8080/api/v1/items
+Authorization: Basic admin admin
 Accept: application/json
 
 > {%
@@ -14,6 +15,7 @@ Accept: application/json
 
 ### 2. GET one item
 GET http://localhost:8080/api/v1/items/1
+Authorization: Basic admin admin
 Accept: application/json
 
 > {%
@@ -25,6 +27,7 @@ Accept: application/json
 
 ### 3. GET search items by name
 GET http://localhost:8080/api/v1/items?search=lap
+Authorization: Basic admin admin
 Accept: application/json
 
 > {%
@@ -35,6 +38,7 @@ Accept: application/json
 
 ### 4. POST create item
 POST http://localhost:8080/api/v1/items
+Authorization: Basic admin admin
 Content-Type: application/json
 Accept: application/json
 
@@ -54,6 +58,7 @@ Accept: application/json
 
 ### 5. GET created item
 GET http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic admin admin
 Accept: application/json
 
 > {%
@@ -65,6 +70,7 @@ Accept: application/json
 
 ### 6. PUT update item (full)
 PUT http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic admin admin
 Content-Type: application/json
 Accept: application/json
 
@@ -84,6 +90,7 @@ Accept: application/json
 
 ### 7. PATCH update item (partial)
 PATCH http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic admin admin
 Content-Type: application/json
 Accept: application/json
 
@@ -100,6 +107,7 @@ Accept: application/json
 
 ### 8. DELETE item
 DELETE http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic admin admin
 
 > {%
     client.test("8. DELETE -> 204", function () {
@@ -109,6 +117,7 @@ DELETE http://localhost:8080/api/v1/items/{{itemId}}
 
 ### 9. GET deleted item (must be 404)
 GET http://localhost:8080/api/v1/items/{{itemId}}
+Authorization: Basic admin admin
 Accept: application/json
 
 > {%
@@ -119,6 +128,7 @@ Accept: application/json
 
 ### 10. POST invalid item (validation, must be 400)
 POST http://localhost:8080/api/v1/items
+Authorization: Basic admin admin
 Content-Type: application/json
 Accept: application/json
 

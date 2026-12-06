@@ -1,0 +1,22 @@
+### Task 3. Negative checks — requests without / with wrong credentials must be rejected (401)
+
+### 1. No Authorization header
+GET http://localhost:8080/api/v1/items
+Accept: application/json
+
+> {%
+    client.test("No credentials -> 401", function () {
+        client.assert(response.status === 401, "Expected 401, got " + response.status);
+    });
+%}
+
+### 2. Wrong password
+GET http://localhost:8080/api/v1/items
+Authorization: Basic admin wrong-password
+Accept: application/json
+
+> {%
+    client.test("Wrong password -> 401", function () {
+        client.assert(response.status === 401, "Expected 401, got " + response.status);
+    });
+%}

@@ -31,3 +31,12 @@ The app starts on http://localhost:8080 with an in-memory H2 database and three 
 
 10 requests with response tests: [`http/http-requests.http`](http/http-requests.http) →
 IntelliJ IDEA: **Run all requests** — 10 tests passed.
+
+## Task 3. Basic Authorization
+
+Spring Security (`config/SecurityConfig`): every request requires **HTTP Basic** authorization,
+user **admin / admin** (BCrypt, in-memory). Without credentials → `401` + `WWW-Authenticate: Basic`.
+
+* [`http/basic-authorization.http`](http/basic-authorization.http) — the 10 requests from Task 2 with
+  `Authorization: Basic admin admin` (10 tests passed).
+* [`http/basic-authorization-negative.http`](http/basic-authorization-negative.http) — no / wrong credentials → `401`.
