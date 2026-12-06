@@ -1,0 +1,135 @@
+### Task 2. HTTP-requests — 10 requests to /api/v1/items
+### Run in IntelliJ IDEA: the green ▶▶ "Run all requests" button at the top of the file.
+
+### 1. GET all items
+GET http://localhost:8080/api/v1/items
+Accept: application/json
+
+> {%
+    client.test("1. GET all items -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(Array.isArray(response.body), "Body must be an array");
+    });
+%}
+
+### 2. GET one item
+GET http://localhost:8080/api/v1/items/1
+Accept: application/json
+
+> {%
+    client.test("2. GET one item -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.id === 1, "Expected item with id 1");
+    });
+%}
+
+### 3. GET search items by name
+GET http://localhost:8080/api/v1/items?search=lap
+Accept: application/json
+
+> {%
+    client.test("3. Search -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### 4. POST create item
+POST http://localhost:8080/api/v1/items
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Headphones",
+  "description": "Wireless headphones",
+  "price": 3499.00,
+  "quantity": 10
+}
+
+> {%
+    client.test("4. Create item -> 201", function () {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+    client.global.set("itemId", response.body.id);
+%}
+
+### 5. GET created item
+GET http://localhost:8080/api/v1/items/{{itemId}}
+Accept: application/json
+
+> {%
+    client.test("5. GET created item -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.name === "Headphones", "Wrong name");
+    });
+%}
+
+### 6. PUT update item (full)
+PUT http://localhost:8080/api/v1/items/{{itemId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Headphones Pro",
+  "description": "Wireless headphones with ANC",
+  "price": 4999.00,
+  "quantity": 8
+}
+
+> {%
+    client.test("6. PUT update -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.name === "Headphones Pro", "Name not updated");
+    });
+%}
+
+### 7. PATCH update item (partial)
+PATCH http://localhost:8080/api/v1/items/{{itemId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "quantity": 3
+}
+
+> {%
+    client.test("7. PATCH update -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.quantity === 3, "Quantity not updated");
+    });
+%}
+
+### 8. DELETE item
+DELETE http://localhost:8080/api/v1/items/{{itemId}}
+
+> {%
+    client.test("8. DELETE -> 204", function () {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+%}
+
+### 9. GET deleted item (must be 404)
+GET http://localhost:8080/api/v1/items/{{itemId}}
+Accept: application/json
+
+> {%
+    client.test("9. GET deleted item -> 404", function () {
+        client.assert(response.status === 404, "Expected 404, got " + response.status);
+    });
+%}
+
+### 10. POST invalid item (validation, must be 400)
+POST http://localhost:8080/api/v1/items
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "price": -5,
+  "quantity": -1
+}
+
+> {%
+    client.test("10. Invalid create -> 400", function () {
+        client.assert(response.status === 400, "Expected 400, got " + response.status);
+    });
+%}

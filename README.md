@@ -17,3 +17,17 @@ The app starts on http://localhost:8080 with an in-memory H2 database and three 
 * Spring Boot app, entity `Item` (name, description, price, quantity), JPA + H2.
 * REST controller `ItemController` → `/api/v1/items` (GET all, GET one, POST, PUT, DELETE).
 * Page http://localhost:8080/ shows the items table.
+
+## Task 2. HTTP-requests
+
+| Method | URL | Action |
+|---|---|---|
+| GET | `/api/v1/items` | show all (`?search=` — filter by name) |
+| POST | `/api/v1/items` | create one (validated: `@NotBlank`, `@PositiveOrZero`, …) |
+| GET | `/api/v1/items/{id}` | read one (`404` if absent) |
+| PUT | `/api/v1/items/{id}` | full update |
+| PATCH | `/api/v1/items/{id}` | partial update |
+| DELETE | `/api/v1/items/{id}` | delete one |
+
+10 requests with response tests: [`http/http-requests.http`](http/http-requests.http) →
+IntelliJ IDEA: **Run all requests** — 10 tests passed.

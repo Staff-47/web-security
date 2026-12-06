@@ -14,7 +14,10 @@ public class ItemService {
         this.repository = repository;
     }
 
-    public List<Item> findAll() {
+    public List<Item> findAll(String search) {
+        if (search != null && !search.isBlank()) {
+            return repository.findByNameContainingIgnoreCaseOrderById(search.trim());
+        }
         return repository.findAll(Sort.by("id"));
     }
 
@@ -32,6 +35,23 @@ public class ItemService {
         item.setDescription(changes.getDescription());
         item.setPrice(changes.getPrice());
         item.setQuantity(changes.getQuantity());
+        return repository.saveAndFlush(item);
+    }
+
+    public Item patch(Long id, ItemPatchRequest changes) {
+        Item item = findById(id);
+        if (changes.name() != null) {
+            item.setName(changes.name().trim());
+        }
+        if (changes.description() != null) {
+            item.setDescription(changes.description());
+        }
+        if (changes.price() != null) {
+            item.setPrice(changes.price());
+        }
+        if (changes.quantity() != null) {
+            item.setQuantity(changes.quantity());
+        }
         return repository.saveAndFlush(item);
     }
 
