@@ -1,0 +1,64 @@
+### Task 8. JWT — Get a JWT token: POST /api/v1/auth/login. Copy accessToken to https://jwt.io
+### Select environment 'dev' in 'Run with:' (top of the editor).
+
+### Login as admin
+POST http://localhost:8080/api/v1/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin"
+}
+
+> {%
+    client.test("Login as admin -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("tokenAdmin", response.body.accessToken);
+%}
+
+### Login as manager
+POST http://localhost:8080/api/v1/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "manager",
+  "password": "manager"
+}
+
+> {%
+    client.test("Login as manager -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("tokenManager", response.body.accessToken);
+%}
+
+### Login as user
+POST http://localhost:8080/api/v1/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user"
+}
+
+> {%
+    client.test("Login as user -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("tokenUser", response.body.accessToken);
+%}
+
+### Who am I (Bearer admin token)
+GET http://localhost:8080/api/v1/users/me
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+> {%
+    client.test("Who am I (Bearer admin token) -> 200", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}

@@ -12,6 +12,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -28,10 +29,13 @@ public class SecurityConfig {
     private static final String[] ITEMS = {"/api/v1/items", "/api/v1/items/**"};
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
         http
                 // Task 5: access rules by role
                 .authorizeHttpRequests(auth -> auth
+                        // Task 8: login endpoint that issues JWT is open
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, ITEMS).hasAnyRole("USER", "MANAGER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, ITEMS).hasAnyRole("MANAGER", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, ITEMS).hasAnyRole("MANAGER", "ADMIN")
@@ -40,11 +44,19 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 // Task 3: HTTP Basic
                 .httpBasic(Customizer.withDefaults())
+                // Task 8: Authorization: Bearer <JWT>
+                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // Task 4: CSRF — token in the XSRF-TOKEN cookie, sent back in the X-XSRF-TOKEN header
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                        // JWT is sent in a header, not in a cookie, so CSRF does not apply to it
+                        .ignoringRequestMatchers("/api/v1/auth/login")
+                        .ignoringRequestMatchers(request -> {
+                            String header = request.getHeader("Authorization");
+                            return header != null && header.startsWith("Bearer ");
+                        }))
                 .addFilterAfter(new CsrfTokenResponseHeaderFilter(), CsrfFilter.class);
         return http.build();
     }
